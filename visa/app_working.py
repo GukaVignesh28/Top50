@@ -22,7 +22,7 @@ embedder = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
 # Groq API Configuration
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_API_KEY = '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'
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 GROQ_MODEL = "llama-3.3-70b-versatile"
 
 SESSION_MEMORY = {}
