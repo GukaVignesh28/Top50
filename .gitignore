@@ -1,0 +1,13 @@
+# Ignore virtual environments
+visaenv/
+__pycache__/
+*.pyc
+
+# Ignore secrets
+.env
+API_KEYS.txt
+*.db
+
+# OS files
+.DS_Store
+Thumbs.db

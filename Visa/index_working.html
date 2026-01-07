@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Visa AI Benefits Assistant</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0f172a;
+  --card: #111827;
+  --text: #e5e7eb;
+  --border: #1f2937;
+  --primary: #6366f1;
+}
+.light {
+  --bg: #f5f7fb;
+  --card: #ffffff;
+  --text: #0f172a;
+  --border: #e5e7eb;
+}
+body {
+  margin: 0;
+  font-family: Inter, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: all 0.3s;
+}
+header {
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+.header-controls {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 30px;
+}
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: .4s;
+  border-radius: 30px;
+}
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 22px;
+  width: 22px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: .4s;
+  border-radius: 50%;
+}
+input:checked + .slider {
+  background-color: var(--primary);
+}
+input:checked + .slider:before {
+  transform: translateX(30px);
+}
+.lang-label {
+  font-size: 12px;
+  font-weight: 500;
+}
+.settings {
+  cursor: pointer;
+  font-size: 20px;
+}
+.container {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+.card {
+  background: var(--card);
+  padding: 28px;
+  border-radius: 16px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+label {
+  margin-top: 16px;
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+}
+input, textarea, select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  box-sizing: border-box;
+}
+textarea {
+  resize: vertical;
+  min-height: 60px;
+}
+button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: var(--primary);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+button:hover {
+  opacity: 0.9;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.chat-box {
+  margin-top: 20px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(0,0,0,0.2);
+  max-height: 400px;
+  overflow-y: auto;
+  display: none;
+}
+.chat-box.active {
+  display: block;
+}
+.msg { 
+  margin-bottom: 12px;
+  padding: 8px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+.user { 
+  color: #60a5fa; 
+  font-weight: 600;
+}
+.bot { 
+  color: #34d399; 
+  font-weight: 600;
+}
+.settings-panel {
+  position: absolute;
+  right: 24px;
+  top: 60px;
+  background: var(--card);
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  display: none;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  min-width: 150px;
+}
+.settings-panel select {
+  width: 100%;
+  margin-top: 8px;
+}
+.status {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: center;
+  display: none;
+}
+.status.success {
+  background: rgba(52, 211, 153, 0.2);
+  color: #34d399;
+  display: block;
+}
+.status.error {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+  display: block;
+}
+.card-hint {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-top: 4px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h3 id="headerTitle">💳 Card Benefits Assistant</h3>
+  <div class="header-controls">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span class="lang-label">EN</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="langToggle" onchange="toggleLanguage()">
+        <span class="slider"></span>
+      </label>
+      <span class="lang-label">தமிழ்</span>
+    </div>
+    <div class="settings" onclick="toggleSettings()">⚙️</div>
+  </div>
+
+  <div class="settings-panel" id="settingsPanel">
+    <label id="themeLabel">Theme</label>
+    <select id="themeSelect" onchange="toggleTheme(this.value)">
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+    </select>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card">
+
+    <label id="cardLabel">Card Number</label>
+    <input id="cardInput" placeholder="XXXX XXXX XXXX XXXX" oninput="maskCardInput(event)"/>
+    <div class="card-hint" id="cardHint">First 8 digits visible, remaining digits masked</div>
+
+    <label id="locationLabel">Location</label>
+    <select id="location">
+      <option value="domestic" id="optDomestic">Domestic (India)</option>
+      <option value="international" id="optInternational">International</option>
+      <option value="online" id="optOnline">Online</option>
+      <option value="metro" id="optMetro">Metro Cities</option>
+    </select>
+
+    <label id="professionLabel">Profession</label>
+    <select id="profession">
+      <option value="student" id="optStudent">Student</option>
+      <option value="professional" id="optProfessional">Professional</option>
+      <option value="business" id="optBusiness">Business Owner</option>
+      <option value="family" id="optFamily">Family/Parent</option>
+      <option value="traveler" id="optTraveler">Frequent Traveler</option>
+      <option value="foodie" id="optFoodie">Food Enthusiast</option>
+      <option value="shopper" id="optShopper">Shopping Enthusiast</option>
+    </select>
+
+    <label id="queryLabel">What would you like to know about your card benefits?</label>
+    <textarea id="userQuery" placeholder="E.g., I want to know about travel benefits or I'm planning a trip abroad..."></textarea>
+
+    <button onclick="submitInitial()" id="initBtn">Get Benefits</button>
+
+    <div class="status" id="status"></div>
+
+    <div class="chat-box" id="chatBox"></div>
+
+    <div id="followUpSection" style="display:none;">
+      <label id="followUpLabel">Ask a follow-up question</label>
+      <input id="followUp" placeholder="E.g., What about dining benefits?" />
+      <button onclick="sendFollowUp()" id="followBtn">Send</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let rawCard = "";
+let sessionId = null;
+let currentLang = 'en';
+
+// Comprehensive Translation Dictionary
+const translations = {
+  en: {
+    headerTitle: "💳 Card Benefits Assistant",
+    themeLabel: "Theme",
+    themeDark: "Dark",
+    themeLight: "Light",
+    cardLabel: "Card Number",
+    locationLabel: "Location",
+    professionLabel: "Profession",
+    queryLabel: "What would you like to know about your card benefits?",
+    followUpLabel: "Ask a follow-up question",
+    initBtn: "Get Benefits",
+    followBtn: "Send",
+    cardPlaceholder: "XXXX XXXX XXXX XXXX",
+    queryPlaceholder: "E.g., I want to know about travel benefits or I'm planning a trip abroad...",
+    followUpPlaceholder: "E.g., What about dining benefits?",
+    cardHint: "First 8 digits visible, remaining digits masked",
+    optDomestic: "Domestic (India)",
+    optInternational: "International",
+    optOnline: "Online",
+    optMetro: "Metro Cities",
+    optStudent: "Student",
+    optProfessional: "Professional",
+    optBusiness: "Business Owner",
+    optFamily: "Family/Parent",
+    optTraveler: "Frequent Traveler",
+    optFoodie: "Food Enthusiast",
+    optShopper: "Shopping Enthusiast",
+    invalidCard: "Please enter a valid card number (minimum 13 digits)",
+    enterQuery: "Please tell us what you'd like to know",
+    processing: "Processing...",
+    initializing: "Initializing your session...",
+    sessionInit: "Session initialized! Found",
+    benefits: "benefits",
+    connectionError: "Connection error. Please try again.",
+    initFirst: "Please initialize session first",
+    enterQuestion: "Please enter a question",
+    tagsUpdated: "Preferences updated! Fetching new benefits...",
+    processingError: "Sorry, there was an error processing your request.",
+    userLabel: "You",
+    assistantLabel: "Assistant"
+  },
+  ta: {
+    headerTitle: "💳 அட்டை நன்மைகள் உதவியாளர்",
+    themeLabel: "தீம்",
+    themeDark: "இருள்",
+    themeLight: "வெளிச்சம்",
+    cardLabel: "அட்டை எண்",
+    locationLabel: "இடம்",
+    professionLabel: "தொழில்",
+    queryLabel: "உங்கள் அட்டை நன்மைகளைப் பற்றி என்ன தெரிந்து கொள்ள விரும்புகிறீர்கள்?",
+    followUpLabel: "மேலும் கேள்வி கேளுங்கள்",
+    initBtn: "நன்மைகளைப் பெறுங்கள்",
+    followBtn: "அனுப்பு",
+    cardPlaceholder: "XXXX XXXX XXXX XXXX",
+    queryPlaceholder: "எ.கா., பயண நன்மைகளைப் பற்றி தெரிந்து கொள்ள விரும்புகிறேன்...",
+    followUpPlaceholder: "எ.கா., உணவு நன்மைகள் என்ன?",
+    cardHint: "முதல் 8 இலக்கங்கள் தெரியும், மீதமுள்ளவை மறைக்கப்படும்",
+    optDomestic: "உள்நாட்டு (இந்தியா)",
+    optInternational: "சர்வதேச",
+    optOnline: "ஆன்லைன்",
+    optMetro: "பெரு நகரங்கள்",
+    optStudent: "மாணவர்",
+    optProfessional: "தொழில்முறை",
+    optBusiness: "வணிக உரிமையாளர்",
+    optFamily: "குடும்பம்/பெற்றோர்",
+    optTraveler: "அடிக்கடி பயணம் செய்பவர்",
+    optFoodie: "உணவு ஆர்வலர்",
+    optShopper: "ஷாப்பிங் ஆர்வலர்",
+    invalidCard: "சரியான அட்டை எண்ணை உள்ளிடவும் (குறைந்தது 13 இலக்கங்கள்)",
+    enterQuery: "நீங்கள் என்ன தெரிந்து கொள்ள விரும்புகிறீர்கள் என்று சொல்லுங்கள்",
+    processing: "செயலாக்கம்...",
+    initializing: "உங்கள் அமர்வைத் தொடங்குகிறது...",
+    sessionInit: "அமர்வு தொடங்கப்பட்டது! கண்டறியப்பட்டது",
+    benefits: "நன்மைகள்",
+    connectionError: "இணைப்பு பிழை. மீண்டும் முயற்சிக்கவும்.",
+    initFirst: "முதலில் அமர்வைத் தொடங்கவும்",
+    enterQuestion: "ஒரு கேள்வியை உள்ளிடவும்",
+    tagsUpdated: "விருப்பத்தேர்வுகள் புதுப்பிக்கப்பட்டன! புதிய நன்மைகளை எடுக்கிறது...",
+    processingError: "மன்னிக்கவும், உங்கள் கோரிக்கையை செயலாக்குவதில் பிழை ஏற்பட்டது.",
+    userLabel: "நீங்கள்",
+    assistantLabel: "உதவியாளர்"
+  }
+};
+
+function maskCardInput(e) {
+  // Prevent default behavior for certain keys
+  if (e && e.inputType === 'insertText') {
+    let digit = e.data;
+    
+    // Only allow digits
+    if (!/^\d$/.test(digit)) {
+      e.preventDefault();
+      return;
+    }
+    
+    // If we already have 16 digits, don't allow more
+    if (rawCard.length >= 16) {
+      e.preventDefault();
+      return;
+    }
+    
+    // Add the digit to our raw storage
+    rawCard += digit;
+    
+    // Build display string
+    let displayString = '';
+    for (let i = 0; i < rawCard.length; i++) {
+      if (i < 8) {
+        displayString += rawCard[i];
+      } else {
+        displayString += '*';
+      }
+    }
+    
+    // Format with spaces
+    let formatted = '';
+    for (let i = 0; i < displayString.length; i++) {
+      if (i > 0 && i % 4 === 0) {
+        formatted += ' ';
+      }
+      formatted += displayString[i];
+    }
+    
+    // Update display
+    cardInput.value = formatted;
+    
+    // Prevent the default character from being added
+    e.preventDefault();
+    
+  } else if (e && (e.inputType === 'deleteContentBackward' || e.inputType === 'deleteContentForward')) {
+    // Handle deletion
+    if (rawCard.length > 0) {
+      rawCard = rawCard.slice(0, -1);
+    }
+    
+    // Rebuild display
+    let displayString = '';
+    for (let i = 0; i < rawCard.length; i++) {
+      if (i < 8) {
+        displayString += rawCard[i];
+      } else {
+        displayString += '*';
+      }
+    }
+    
+    // Format with spaces
+    let formatted = '';
+    for (let i = 0; i < displayString.length; i++) {
+      if (i > 0 && i % 4 === 0) {
+        formatted += ' ';
+      }
+      formatted += displayString[i];
+    }
+    
+    cardInput.value = formatted;
+    e.preventDefault();
+  }
+}
+
+function toggleLanguage() {
+  const isChecked = document.getElementById('langToggle').checked;
+  currentLang = isChecked ? 'ta' : 'en';
+  updateUILanguage();
+}
+
+function updateUILanguage() {
+  const t = translations[currentLang];
+  
+  // Update all text elements
+  document.getElementById('headerTitle').textContent = t.headerTitle;
+  document.getElementById('themeLabel').textContent = t.themeLabel;
+  document.getElementById('cardLabel').textContent = t.cardLabel;
+  document.getElementById('locationLabel').textContent = t.locationLabel;
+  document.getElementById('professionLabel').textContent = t.professionLabel;
+  document.getElementById('queryLabel').textContent = t.queryLabel;
+  document.getElementById('followUpLabel').textContent = t.followUpLabel;
+  document.getElementById('initBtn').textContent = t.initBtn;
+  document.getElementById('followBtn').textContent = t.followBtn;
+  
+  // Update placeholders
+  document.getElementById('cardInput').placeholder = t.cardPlaceholder;
+  document.getElementById('userQuery').placeholder = t.queryPlaceholder;
+  document.getElementById('followUp').placeholder = t.followUpPlaceholder;
+  
+  // Update hints and options
+  document.getElementById('cardHint').textContent = t.cardHint;
+  document.getElementById('optDomestic').textContent = t.optDomestic;
+  document.getElementById('optInternational').textContent = t.optInternational;
+  document.getElementById('optOnline').textContent = t.optOnline;
+  document.getElementById('optMetro').textContent = t.optMetro;
+  document.getElementById('optStudent').textContent = t.optStudent;
+  document.getElementById('optProfessional').textContent = t.optProfessional;
+  document.getElementById('optBusiness').textContent = t.optBusiness;
+  document.getElementById('optFamily').textContent = t.optFamily;
+  document.getElementById('optTraveler').textContent = t.optTraveler;
+  document.getElementById('optFoodie').textContent = t.optFoodie;
+  document.getElementById('optShopper').textContent = t.optShopper;
+  
+  // Update theme select options
+  const themeSelect = document.getElementById('themeSelect');
+  themeSelect.options[0].text = t.themeDark;
+  themeSelect.options[1].text = t.themeLight;
+}
+
+async function translateMessage(text, targetLang) {
+  if (targetLang === 'en') {
+    return text;
+  }
+  
+  try {
+    const response = await fetch("/translate", {
+      method: "POST",
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        text: text,
+        target_lang: targetLang
+      })
+    });
+    
+    const data = await response.json();
+    return data.translated || text;
+  } catch (err) {
+    console.error("Translation error:", err);
+    return text;
+  }
+}
+
+function addMsg(sender, text) {
+  const t = translations[currentLang];
+  const msgDiv = document.createElement('div');
+  msgDiv.className = 'msg';
+  const label = sender === 'user' ? t.userLabel : t.assistantLabel;
+  msgDiv.innerHTML = `<span class="${sender}">${label}:</span> ${text}`;
+  chatBox.appendChild(msgDiv);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function showStatus(message, type) {
+  const statusEl = document.getElementById('status');
+  statusEl.textContent = message;
+  statusEl.className = `status ${type}`;
+  setTimeout(() => {
+    statusEl.style.display = 'none';
+  }, 3000);
+}
+
+async function submitInitial() {
+  const t = translations[currentLang];
+  const query = document.getElementById('userQuery').value.trim();
+  const location = document.getElementById('location').value;
+  const profession = document.getElementById('profession').value;
+  
+  if (rawCard.length < 13) {
+    showStatus(t.invalidCard, "error");
+    return;
+  }
+  
+  if (!query) {
+    showStatus(t.enterQuery, "error");
+    return;
+  }
+
+  const initBtn = document.getElementById('initBtn');
+  initBtn.disabled = true;
+  initBtn.textContent = t.processing;
+  
+  showStatus(t.initializing, "success");
+
+  try {
+    const response = await fetch("/process", {
+      method: "POST",
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        card: rawCard,
+        user_query: query,
+        location: location,
+        profession: profession
+      })
+    });
+    
+    const d = await response.json();
+    
+    if (d.error) {
+      showStatus(d.error, "error");
+      initBtn.disabled = false;
+      initBtn.textContent = t.initBtn;
+      return;
+    }
+
+    sessionId = d.session_id;
+    
+    showStatus(`${t.sessionInit} ${d.benefits_found} ${t.benefits}`, "success");
+    
+    chatBox.classList.add('active');
+    
+    if (d.welcome_message) {
+      const translatedWelcome = await translateMessage(d.welcome_message, currentLang);
+      addMsg("bot", translatedWelcome);
+    }
+    
+    await sendChatMessage(query);
+    
+    document.getElementById('followUpSection').style.display = 'block';
+    
+    initBtn.disabled = false;
+    initBtn.textContent = t.initBtn;
+  } catch (err) {
+    console.error(err);
+    showStatus(t.connectionError, "error");
+    initBtn.disabled = false;
+    initBtn.textContent = t.initBtn;
+  }
+}
+
+async function sendChatMessage(message) {
+  const t = translations[currentLang];
+  
+  if (!sessionId) {
+    showStatus(t.initFirst, "error");
+    return;
+  }
+
+  const displayMessage = await translateMessage(message, currentLang);
+  addMsg("user", displayMessage);
+
+  try {
+    const response = await fetch("/chat", {
+      method: "POST",
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        session_id: sessionId,
+        message: message
+      })
+    });
+    
+    const d = await response.json();
+    
+    if (d.error) {
+      addMsg("bot", "Error: " + d.error);
+      return;
+    }
+
+    const translatedResponse = await translateMessage(d.response, currentLang);
+    addMsg("bot", translatedResponse);
+    
+    if (d.tags_updated) {
+      console.log("Tags updated:", d.updated_tags);
+      showStatus(t.tagsUpdated, "success");
+    }
+  } catch (err) {
+    console.error(err);
+    addMsg("bot", t.processingError);
+  }
+}
+
+async function sendFollowUp() {
+  const t = translations[currentLang];
+  const q = document.getElementById('followUp').value.trim();
+  
+  if (!q) {
+    showStatus(t.enterQuestion, "error");
+    return;
+  }
+  
+  document.getElementById('followUp').value = "";
+  await sendChatMessage(q);
+}
+
+function toggleTheme(v) {
+  document.body.className = v === "light" ? "light" : "";
+}
+
+function toggleSettings() {
+  const panel = document.getElementById('settingsPanel');
+  panel.style.display = panel.style.display === "block" ? "none" : "block";
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('followUp').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      sendFollowUp();
+    }
+  });
+  
+  document.getElementById('userQuery').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      submitInitial();
+    }
+  });
+  
+  // Initialize UI with default language
+  updateUILanguage();
+});
+</script>
+
+</body>
+</html>

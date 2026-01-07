@@ -1,0 +1,18 @@
+# Ignore virtual environment
+visaenv/
+Visa/visaenv/
+Visa1/
+Visa1/visaenv/
+Visa/Visa1/
+
+# Ignore this file
+app.py
+Visa/app.py
+index.html
+
+# Ignore secrets / cache
+__pycache__/
+*.pyc
+.env
+API_KEYS.txt
+*.db

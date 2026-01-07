@@ -1,0 +1,7 @@
+flask
+sentence-transformers
+faiss-cpu
+transformers
+torch
+google-cloud-translate
+langdetect
